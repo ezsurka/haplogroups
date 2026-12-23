@@ -1,5 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { Script } from 'node:vm'
+import { validate } from './validate.mjs'
 
 const source = name => readFileSync(new URL('src/' + name, import.meta.url), 'utf8')
 const output = fileURLToPath(new URL('public/', import.meta.url))
@@ -21,10 +23,16 @@ for (const name of Object.keys(blocks)) {
     throw new Error('Expected exactly one template slot for ' + name)
   }
 }
+validate(JSON.parse(blocks.DATA), JSON.parse(blocks.GEO), updates)
 const html = template.replace(/\/\*([A-Z][A-Z0-9]*)\*\//g, (_, name) => {
   if (!Object.hasOwn(blocks, name)) throw new Error('Unknown template slot ' + name)
   return blocks[name]
 })
+
+// Parse the exact inline scripts without executing browser code on the build host.
+for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+  new Script(script, { filename: 'index.html' })
+}
 
 mkdirSync(output, { recursive: true })
 writeFileSync(output + 'index.html', html)

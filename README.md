@@ -8,6 +8,8 @@ The atlas compares published paternal and maternal haplogroup frequencies across
 
 Run `node build.mjs` with Node.js 18 or newer. The build uses only built-in Node modules. Open `public/index.html` in a browser to test the self-contained site. The same file works offline.
 
+The local and Vercel builds run the same checks for invalid frequencies, missing samples or map references, incomplete study citations in the update log, and JavaScript syntax errors. A failed build keeps the previous production version online.
+
 ## Publish an update
 
 1. Edit the atlas in `src/`. The interface lives in `layout.html`, `atlas.css` and `atlas.js`. The two JSON files `dataset.json` and `map.json` hold the samples, study references, mapped areas and base geography.
