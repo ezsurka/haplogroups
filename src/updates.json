@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-23T21:31:54Z",
+    "title": "Update log layout",
+    "note": "The Latest badge now sits beside the title so the source list stays easy to open on any screen."
+  },
+  {
     "at": "2026-12-23T21:23:02Z",
     "title": "British birth regions, Kazakh districts and new national samples",
     "note": "Added 452 records from 22 sources, including 264 below country level. New samples cover 34 British birth regions, Kazakh districts, Lebanese regions and maternal lineages in Bahrain, Belgium and Mauritania.",

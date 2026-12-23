@@ -135,11 +135,10 @@ dialog:has(.update-log){width:min(710px,94%);overscroll-behavior:contain;scroll-
 .releasebody{position:relative;padding:16px 0 15px;border-bottom:1px solid var(--rule)}
 .release:last-child .releasebody{border:0;padding-bottom:0}
 .releasebody h3{font-size:15px;line-height:1.5;letter-spacing:-.01em}
-.releasebody:has(details) h3,.release:first-child h3{padding-right:101px}
+.releasebody:has(details) h3{padding-right:8em}
 .releasebody p{margin:5px 0 0;font-size:13.5px;line-height:1.5;color:#465d61}
-.release summary,.release .latest{position:absolute;right:0;top:11px;display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--green);font-weight:600;font-size:12.5px;list-style:none}
-.release .latest{top:17px;font-size:11px;line-height:1;padding:5px 9px;min-height:0;border-radius:12px;background:#e2f0ea}
-.release summary{cursor:pointer;border-radius:4px}
+.release .latest{display:inline-block;vertical-align:1px;margin-right:4px;padding:5px 9px;border-radius:12px;background:#e2f0ea;color:var(--green);font-size:11px;line-height:1;font-weight:600;letter-spacing:normal}
+.release summary{position:absolute;right:0;top:11px;display:inline-flex;align-items:center;gap:4px;min-height:32px;color:var(--green);font-weight:600;font-size:12.5px;list-style:none;cursor:pointer;border-radius:4px}
 .release summary::-webkit-details-marker{display:none}
 .release summary:hover{color:#94341e}
 .release summary:focus-visible{outline:3px solid #2872bb;outline-offset:2px}
@@ -158,9 +157,8 @@ dialog:has(.update-log){width:min(710px,94%);overscroll-behavior:contain;scroll-
  .release time:before,.release time:after{right:auto;left:4px}
  .release time:after{left:0;top:22px}
  .releasebody{position:static;padding:9px 0 14px}
- .releasebody:has(details) h3,.release:first-child h3{padding-right:0}
+ .releasebody:has(details) h3{padding-right:0}
  .release summary{top:4px;min-height:40px}
- .release .latest{top:15px}
  .release ul{padding-inline:11px}
 }
 @media(max-width:339px){

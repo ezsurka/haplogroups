@@ -500,7 +500,7 @@ function showUpdates(){
   const links=refs.map(s=>'<li>'+sourceLink(s.url,s.cite+' ↗')+'<span>'+h(s.title)+'</span></li>').join('');
   const list=refs.length?'<details><summary>'+num(refs.length,'source')+icon('down')+'</summary><ul>'+links+'</ul></details>':'';
   return '<li class="release"><time datetime="'+h(at)+'">'+date.format(when)+' <span>'+clock.format(when)+' UTC</span></time>'+
-   '<div class="releasebody"><h3>'+h(title)+'</h3>'+(i===0?'<span class="latest">Latest</span>':'')+
+   '<div class="releasebody"><h3>'+(i===0?'<span class="latest">Latest</span> ':'')+h(title)+'</h3>'+
    '<p>'+h(note)+'</p>'+list+'</div></li>';
  });
  $('modalTitle').textContent='Update log';
