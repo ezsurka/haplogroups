@@ -1,0 +1,53 @@
+[
+  {
+    "at": "2026-12-23T07:17:00Z",
+    "title": "Update log and study links",
+    "note": "Open a paper list to see the studies added with each update."
+  },
+  {
+    "at": "2026-12-23T07:04:00Z",
+    "title": "91 more mapped areas",
+    "note": "Added 382 records and 45 branches. New coverage includes villages in Georgia and six districts in Cyprus.",
+    "papers": ["yCA","yBR","yFA","mSW","mNO","mPH","mTA","mOT","mMG","yVC","yLH","yEJ","yRB","yLA","mLT","yMB","mDR"]
+  },
+  {
+    "at": "2026-12-23T06:25:00Z",
+    "title": "First public release",
+    "note": "The atlas went online with 1,401 sample records from 67 papers."
+  },
+  {
+    "at": "2026-12-22T21:10:00Z",
+    "title": "Geographic filters",
+    "note": "Filter by country, region, county, locality, island or cross-border area. Added 98 records, mainly in southern Europe.",
+    "papers": ["mGH","yAL","yDM","yALP","mBX","mFC","yGM"]
+  },
+  {
+    "at": "2026-12-22T20:04:00Z",
+    "title": "Separate colors for I1, I2, J1 and J2",
+    "note": "Branch slices now use shades of each group’s color. Unresolved I and J stay separate. Added detail in Hungary, Romania and the Balkans.",
+    "papers": ["yPO","yMC","yVR","mEH","mWB","mTZ","yBH","mAD","mIR"]
+  },
+  {
+    "at": "2026-12-22T19:15:00Z",
+    "title": "Composition maps and branch selection",
+    "note": "Added blended and leading-group maps, sample pie charts and 338 records, including Romanian counties.",
+    "papers": ["mBL","mSL","mSS","yDI","yCS","yPR","ySZ","yHU","yDF","yKG","yGG","yCY","yAT","yIA","ySE","yKA"]
+  },
+  {
+    "at": "2026-12-22T18:34:00Z",
+    "title": "Wider coverage and smoother navigation",
+    "note": "Added 254 records across European Russia, Turkey, the Caucasus and the Levant. Labels now move smoothly with the map.",
+    "papers": ["yTR","yBA","yFN","yEC","yGR","yES","yBD","yMS","mVU","mSC","mMA","yCH","yTE","yHV"]
+  },
+  {
+    "at": "2026-12-22T18:01:00Z",
+    "title": "Area tiles and a fixed scale",
+    "note": "Replaced points with 392 mapped areas. Hatching marks approximate boundaries. Frequency colors always span 0–100%."
+  },
+  {
+    "at": "2026-12-22T17:37:00Z",
+    "title": "First European atlas",
+    "note": "Mapped 640 paternal and maternal sample records with study references, nearby samples and CSV export.",
+    "papers": ["yMY","yVA","yUN","yKU","yPA","yBO","yPL","mPL","mFI","mDK","yNL","yUK","yRO","yGS","mIB","mAC","mCO","mHE","mAH","mTO","mGA"]
+  }
+]

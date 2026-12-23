@@ -1,0 +1,4 @@
+* text=auto eol=lf
+/src/geo/d3.js linguist-vendored
+/src/dataset.json linguist-generated
+/src/map.json linguist-generated

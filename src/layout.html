@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haplogroup atlas · Europe and neighboring regions</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1V20"/></symbol>
+<symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9.3 9.3 0 1 1 .8 8M12 7v5l3.5 2"/></symbol>
+<symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="here" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><circle cx="12" cy="12" r="1"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.8 6.1"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5-7.5 12-7.5 12S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+</defs></svg>
+<header>
+ <div class="brand">
+  <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+   <g transform="rotate(32 20 20)" stroke-linecap="round">
+    <path d="M10 3c0 15 20 18 20 34" stroke="#ad492e" stroke-width="3.1"/>
+    <path d="M30 3c0 15-20 18-20 34" stroke="#14585a" stroke-width="3.1"/>
+    <path d="M14 5h12m-10 5h8m-5 5h2M14 35h12m-10-5h8m-5-5h2" stroke="#477979" stroke-width="1.85"/>
+   </g>
+  </svg>
+  <h1>Haplogroup atlas</h1>
+ </div>
+ <div class="actions">
+  <button id="sources" aria-haspopup="dialog" title="Data &amp; methods"><svg aria-hidden="true"><use href="#book"/></svg><span>Data &amp; methods</span></button>
+  <button id="updates" aria-haspopup="dialog" aria-controls="modal" title="Update log"><svg aria-hidden="true"><use href="#historyIcon"/></svg><span>Update log</span></button>
+  <button id="export" title="Download the current selection as CSV"><svg><use href="#dl"/></svg><span>Export CSV</span></button>
+ </div>
+</header>
+<main>
+ <section class="choice" aria-label="Select lineage and haplogroup">
+  <div class="switch" role="group" aria-label="Lineage">
+   <button id="y" aria-pressed="true">Paternal <span>Y-DNA</span></button>
+   <button id="m" aria-pressed="false">Maternal <span>mtDNA</span></button>
+  </div>
+  <div class="titlebar"><label for="group">Haplogroup</label><span id="coverage"></span></div>
+  <div class="select"><select id="group"></select><svg><use href="#down"/></svg></div>
+  <div class="subchoices">
+   <div id="modes" role="group" aria-label="Map color"><button id="blend" aria-pressed="true">Blended colors</button><button id="lead" aria-pressed="false">Leading group</button></div>
+   <div class="select" id="branchbox" hidden><label for="branch">Branch</label><select id="branch"></select><svg><use href="#down"/></svg></div>
+  </div>
+  <div id="filtersNote" hidden>No samples match both the selection and filters. <button id="clearFilters">Clear filters</button></div>
+  <div class="explain" id="definition"></div>
+  <div class="filter">
+   <label class="levelpicker" for="level" title="Filter by the geographic unit reported in the study. Counts show matching samples."><span>Level</span><select id="level" aria-label="Geographic level"><option value="all">All levels</option></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+   <label title="Hide samples smaller than 50"><input id="size" type="checkbox">n ≥ 50</label>
+  </div>
+ </section>
+ <section class="geo" aria-label="Geographic distribution">
+  <div id="map">
+   <canvas id="ground" aria-hidden="true"></canvas>
+   <div id="ink" aria-hidden="true"><canvas id="lettering"></canvas></div>
+   <canvas id="points" tabindex="0" role="img" aria-label="Interactive area map. Select a colored tile to inspect its study sample. Use the arrow keys to pan, plus and minus to zoom, and Home to fit the map. The sample menu lists each location."></canvas>
+   <div class="maphead" aria-live="polite">
+    <span id="mapgroup"></span>
+    <div id="measure"></div>
+   </div>
+   <div class="navigate"><select id="go" aria-label="Go to region"><option value="" disabled selected>Go to region</option><option value="all">Full map</option><option value="euro">Europe</option><option value="isles">Britain and Ireland</option><option value="nordic">Nordic countries</option><option value="baltic">Baltic states</option><option value="poland">Poland</option><option value="iberia">Iberia</option><option value="basque">Basque Country</option><option value="alps">Eastern Alps</option><option value="corsica">Corsica</option><option value="sard">Sardinia</option><option value="sicily">Sicily</option><option value="hungary">Hungary</option><option value="bodrog">Bodrogköz</option><option value="balkans">Balkans</option><option value="albania">Albania</option><option value="mani">Deep Mani</option><option value="carpathians">Romania</option><option value="harghita">Harghita</option><option value="rus">European Russia</option><option value="anatolia">Turkey</option><option value="cyprus">Cyprus</option><option value="cauc">Caucasus</option><option value="mingrelia">Samegrelo</option><option value="levant">Levant</option><option value="galilee">Galilee and Carmel</option></select><svg><use href="#down"/></svg></div>
+   <div class="tools">
+    <div><button id="plusBtn" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button><button id="minusBtn" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button></div>
+    <button id="resetBtn" aria-label="Fit full map" title="Fit full map"><svg><use href="#reset"/></svg></button>
+   </div>
+   <div id="hover" role="presentation" hidden></div>
+   <div class="metabar"><span id="scale"></span><span class="sourcecap">Natural Earth · geoBoundaries · <button id="mapCredits">More</button></span></div>
+   <button id="restore" hidden>Restore local tiles</button>
+   <div id="empty"><span id="emptyNotice">No matching samples here.</span> <button id="back">Fit full map</button></div>
+  </div>
+  <div class="legend">
+   <div id="mixkey" aria-label="Main group colors" hidden></div><div class="legendline" id="freqlabel"><span>Sample frequency</span><div id="ramp"></div></div>
+   <div class="shapes">
+    <span><i class="approx"></i>Approximate area</span>
+    <span><i class="nodata"></i>No data</span>
+    <span><i class="chosen"></i>Selected</span>
+   </div>
+  </div>
+ </section>
+ <section class="details" aria-label="Selected sample">
+  <div class="titlebar"><label for="sample">Selected sample</label><button id="focus"><svg><use href="#here"/></svg>Zoom here</button></div>
+  <div class="select place"><span id="placename"></span><svg><use href="#down"/></svg><select id="sample" aria-label="Choose a study sample"></select></div>
+  <div id="area"></div>
+  <button id="alternatives" hidden></button>
+  <div id="value" aria-live="polite"></div>
+  <div class="sourcebar"><button id="paper"></button></div>
+  <div id="caution" hidden></div>
+  <div class="neighbors">
+   <div class="titlebar"><h2 id="nearTitle">Nearby samples</h2><span id="nearHint"></span></div>
+   <div id="near"></div>
+   <p id="distanceNote"></p>
+  </div>
+ </section>
+</main>
+<footer><span>Tiles show study samples. Smaller areas take priority where samples overlap. Hatching marks approximate boundaries.</span><button id="help">How to read the map</button></footer>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="modalhead"><h2 id="modalTitle">Data &amp; methods</h2><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
+ <div class="modaltext" id="methods"></div>
+</dialog>
+<script>/*D3*/</script>
+<script>
+const atlas=/*DATA*/;
+const updates=/*UPDATES*/;
+const geography=/*GEO*/;
+/*APP*/
+</script>
+</body>
+</html>
