@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Haplogroup atlas · Europe, North Africa, the Middle East and Central Asia</title>
+<link rel="alternate" type="application/atom+xml" title="Haplogroup atlas updates" href="/*FEED*/">
 <style>/*STYLES*/</style>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1V20"/></symbol>
 <symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9.3 9.3 0 1 1 .8 8M12 7v5l3.5 2"/></symbol>
+<symbol id="envelope" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></symbol>
 <symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
 <symbol id="link" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
 <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -34,6 +36,7 @@
  <div class="actions">
   <button id="sources" aria-haspopup="dialog" title="Data &amp; methods"><svg aria-hidden="true"><use href="#book"/></svg><span>Data &amp; methods</span></button>
   <button id="updates" aria-haspopup="dialog" aria-controls="modal" title="Update log"><svg aria-hidden="true"><use href="#historyIcon"/></svg><span>Update log</span></button>
+  <button id="subscribe" aria-haspopup="dialog" aria-controls="modal" title="Subscribe to email updates"><svg aria-hidden="true"><use href="#envelope"/></svg><span>Subscribe</span></button>
   <button id="export" title="Download the current selection as CSV"><svg><use href="#dl"/></svg><span>Export CSV</span></button>
  </div>
 </header>
@@ -105,6 +108,18 @@
  </section>
 </main>
 <footer><span>Tiles show study samples. Smaller areas take priority where samples overlap. Hatching marks approximate boundaries.</span><button id="help">How to read the map</button></footer>
+<template id="signup">
+ <section class="subscription">
+  <p>Get a short email with a link to each new update, including new studies, map features and corrections.</p>
+  <div class="delivery">
+   <h3>Free email delivery</h3>
+   <p>Sign up or log in to Feedrabbit, then subscribe to <b>Haplogroup atlas</b>. The free plan checks for new posts every three hours.</p>
+   <a class="provider" target="_blank" rel="noopener noreferrer">Subscribe on Feedrabbit <svg aria-hidden="true" class="inksvg"><use href="#link"/></svg></a>
+   <small>Feedrabbit manages your email address. You can unsubscribe there at any time.</small>
+  </div>
+  <div class="subscription-links"><button type="button" class="history">View update log</button><a class="feed" target="_blank" rel="noopener noreferrer">Atom feed ↗</a></div>
+ </section>
+</template>
 <dialog id="modal" aria-labelledby="modalTitle">
  <div class="modalhead"><h2 id="modalTitle">Data &amp; methods</h2><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></div>
  <div class="modaltext" id="methods"></div>

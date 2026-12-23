@@ -490,7 +490,20 @@ function sourceBlock(k){
 function sourceLink(url,label){
  return '<a target="_blank" rel="noopener noreferrer" href="'+escapeHtml(url)+'">'+escapeHtml(label)+'</a>';
 }
-function showUpdates(){
+function showSubscription(){
+ const feed=document.querySelector('link[type="application/atom+xml"]').href;
+ const signup=new URL('https://feedrabbit.com/subscriptions/new');
+ signup.searchParams.set('url',feed);
+ $('modalTitle').textContent='Email updates';
+ $('methods').replaceChildren($('signup').content.cloneNode(true));
+ $('methods').querySelector('.provider').href=signup.href;
+ $('methods').querySelector('.feed').href=feed;
+ $('methods').querySelector('.history').onclick=()=>showUpdates();
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;
+ $('methods').querySelector('.provider').focus({preventScroll:true});
+}
+function showUpdates(selected){
  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
  const clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'UTC'});
  const h=escapeHtml;
@@ -499,14 +512,17 @@ function showUpdates(){
   const refs=papers.map(key=>sources[key]).sort((a,b)=>a.cite.localeCompare(b.cite,'en'));
   const links=refs.map(s=>'<li>'+sourceLink(s.url,s.cite+' ↗')+'<span>'+h(s.title)+'</span></li>').join('');
   const list=refs.length?'<details><summary>'+num(refs.length,'source')+icon('down')+'</summary><ul>'+links+'</ul></details>':'';
-  return '<li class="release"><time datetime="'+h(at)+'">'+date.format(when)+' <span>'+clock.format(when)+' UTC</span></time>'+
+  const linked=String(when.getTime())===selected?' linked':'';
+  return '<li class="release'+linked+'"><time datetime="'+h(at)+'">'+date.format(when)+' <span>'+clock.format(when)+' UTC</span></time>'+
    '<div class="releasebody"><h3>'+(i===0?'<span class="latest">Latest</span> ':'')+h(title)+'</h3>'+
    '<p>'+h(note)+'</p>'+list+'</div></li>';
  });
  $('modalTitle').textContent='Update log';
- $('methods').innerHTML='<ol class="update-log">'+entries.join('')+'</ol>';
+ $('methods').innerHTML='<button id="emailLog">'+icon('envelope')+'Get updates by email</button><ol class="update-log">'+entries.join('')+'</ol>';
+ $('emailLog').onclick=showSubscription;
  if(!$('modal').open)$('modal').showModal();
  $('modal').scrollTop=0;
+ $('methods').querySelector('.release.linked')?.scrollIntoView({block:'start'});
 }
 function credits(){
  const licenses={'CC BY-SA 2.0':'https://creativecommons.org/licenses/by-sa/2.0/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/','CC0':'https://creativecommons.org/publicdomain/zero/1.0/','ODbL 1.0':'https://opendatacommons.org/licenses/odbl/1-0/'};
@@ -566,7 +582,8 @@ function showSources(one=false){
 $('close').onclick=()=>$('modal').close();
 $('modal').onclick=e=>{if(e.target===$('modal')){let b=$('modal').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('modal').close()}};
 $('sources').onclick=$('help').onclick=()=>showSources();
-$('updates').onclick=showUpdates;
+$('updates').onclick=()=>showUpdates();
+$('subscribe').onclick=showSubscription;
 $('paper').onclick=()=>showSources(true);
 $('export').onclick=csvExport;
 $('sample').onchange=e=>inspect(active.find(d=>d.ref===e.target.value),true);
@@ -1066,7 +1083,10 @@ canvas.addEventListener('keydown',e=>{
 changeLine('y');resize();
 new ResizeObserver(resize).observe(wrap);
 function openUpdateLink(){
- if(location.hash==='#update-log')showUpdates();
+ if(location.hash==='#subscribe')return showSubscription();
+ if(location.hash==='#update-log')return showUpdates();
+ const selected=new URLSearchParams(location.search).get('update');
+ if(selected&&updates.some(e=>String(Date.parse(e.at))===selected))showUpdates(selected);
 }
 window.addEventListener('hashchange',openUpdateLink);
 openUpdateLink();

@@ -120,6 +120,17 @@ dialog::backdrop{background:#0d252978}
 .modaltext article p{margin:4px 0 10px;font-size:13px}
 .modaltext .all{background:var(--green);padding:10px 14px;border-radius:7px;color:var(--paper);font-size:13px;font-weight:600}
 .modaltext .countbox{background:var(--wash);padding:13px 15px;border-radius:6px;margin-bottom:17px}
+dialog:has(.subscription){width:min(490px,94%);overscroll-behavior:contain}
+.subscription>p{margin-top:0}
+.delivery{padding:18px;border-radius:10px;background:var(--wash)}
+.delivery p{margin:4px 0 15px;font-size:13.5px}
+.delivery .provider{display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;background:var(--green);color:var(--paper);font-weight:600;text-decoration:none;padding:9px 10px;border-radius:7px;line-height:1.35}
+.delivery .provider:hover{background:#0d4645;color:white}
+.delivery small{display:block;line-height:1.5;margin-top:12px}
+.subscription-links{margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.subscription-links button,#emailLog{font-weight:600;color:var(--green)}
+.subscription-links button:hover,#emailLog:hover{text-decoration:underline}
+#emailLog{width:100%;min-height:42px;font-size:13px;border-bottom:1px solid var(--rule);justify-content:flex-start}
 dialog:has(.update-log){width:min(710px,94%);overscroll-behavior:contain;scroll-padding-top:86px}
 .modaltext:has(.update-log){padding-block:3px 22px}
 .update-log,.update-log ul{list-style:none;padding:0;margin:0}
@@ -132,6 +143,9 @@ dialog:has(.update-log){width:min(710px,94%);overscroll-behavior:contain;scroll-
 .release:last-child time:before{bottom:auto;height:28px}
 .release time:after{top:23px;right:-4px;width:7px;height:7px;border:1px solid #6b9794;border-radius:50%;background:var(--paper)}
 .release:first-child time:after{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px #dcece7}
+.release.linked{background:#edf5f1;border-radius:8px}
+.release.linked .releasebody{padding-inline:10px}
+.release.linked summary{right:10px}
 .releasebody{position:relative;padding:16px 0 15px;border-bottom:1px solid var(--rule)}
 .release:last-child .releasebody{border:0;padding-bottom:0}
 .releasebody h3{font-size:15px;line-height:1.5;letter-spacing:-.01em}
@@ -182,10 +196,13 @@ header{height:61px}footer{min-height:36px;padding:8px 22px}.choice{padding-top:1
  .place{margin:4px 0}.legend{padding:10px 16px;gap:6px}.legendline{flex-basis:auto}.shapes{gap:14px}
  footer{padding:10px 17px}
 }
-@media(max-width:660px){
- header{height:57px;padding:0 13px;gap:7px}.brand{gap:6px}.logo{width:30px;height:30px}h1{font-size:clamp(20px,5.7vw,26px)}
+@media(max-width:780px){
  .actions{gap:3px}.actions button,#export{width:34px;height:36px;min-height:36px;padding:0;border:none}
  .actions span{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}.actions svg{width:20px;height:20px}
+}
+@media(max-width:660px){
+ header{height:57px;padding:0 13px;gap:7px}.brand{gap:6px}.logo{width:30px;height:30px}h1{font-size:clamp(20px,5.7vw,26px)}
+ dialog:has(.update-log){scroll-padding-top:63px}
  .choice{display:flex;align-items:stretch;flex-direction:column;gap:8px;padding:10px 14px 9px}
  .choice .titlebar{display:none}.switch{padding:3px}.switch button{height:35px;font-size:14px}.switch span{font-size:12px}
  .select select{height:43px;font-size:17px}.choice .select:before{content:'Haplogroup';position:absolute;pointer-events:none;left:12px;top:13px;font:13px/18px Arial;color:var(--muted)}
@@ -199,7 +216,9 @@ header{height:61px}footer{min-height:36px;padding:8px 22px}.choice{padding-top:1
  .modaltext{padding:16px 18px}.modalhead{padding:13px 17px}.modalhead h2{font-size:23px}
  footer{align-items:flex-start;flex-direction:column;gap:7px}
 }
-@media(max-width:362px){.logo{display:none}header{padding:0 9px}.shapes{font-size:10.8px;gap:4px}.choice select{padding-left:91px}.choice .select:before{left:10px;font-size:12px}}
+@media(max-width:385px){.logo{display:none}header{padding:0 9px}}
+@media(max-width:362px){.shapes{font-size:10.8px;gap:4px}.choice select{padding-left:91px}.choice .select:before{left:10px;font-size:12px}}
+@media(max-width:329px){.actions{gap:0}.actions button,#export{width:31px}.delivery{padding:13px}.delivery .provider{font-size:13px}}
 .maphead{background:#e2eef0ec;border:1px solid #41646921;border-radius:9px;top:15px;left:15px;padding:8px 13px 10px;text-shadow:none}
 #mapgroup{font-size:30px}
 #measure{font-size:12px}

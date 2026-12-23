@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-23T21:39:43Z",
+    "title": "Email subscriptions",
+    "note": "Subscribe through Feedrabbit to get new atlas entries by email, or follow the Atom feed. Each message links directly to the change."
+  },
+  {
     "at": "2026-12-23T21:31:54Z",
     "title": "Update log layout",
     "note": "The Latest badge now sits beside the title so the source list stays easy to open on any screen."

@@ -1,6 +1,6 @@
 # Haplogroup atlas
 
-[Open the atlas](https://haplogroups.vercel.app/) · [Update log](https://haplogroups.vercel.app/#update-log)
+[Open the atlas](https://haplogroups.vercel.app/) · [Update log](https://haplogroups.vercel.app/#update-log) · [Email updates](https://haplogroups.vercel.app/#subscribe) · [Atom feed](https://haplogroups.vercel.app/updates.xml)
 
 The atlas compares published paternal and maternal haplogroup frequencies across Europe, the Caucasus, North Africa, the Middle East, Iran, Afghanistan and Central Asia. The source and sampling notes travel with the map.
 
@@ -16,7 +16,15 @@ The atlas compares published paternal and maternal haplogroup frequencies across
 
 Run `node build.mjs` with Node.js 18 or newer. The build uses only built-in Node modules. Open `public/index.html` in a browser to test the self-contained site. The same file works offline.
 
+Run `node --test` to check the update feed. The HTML embeds the production feed address, so signing up from a preview or offline copy follows the live site.
+
 The local and Vercel builds run the same checks for invalid frequencies, missing samples or map references, incomplete study citations in the update log, and JavaScript syntax errors. A failed build keeps the previous production version online.
+
+## Email updates
+
+The Subscribe button opens a link to Feedrabbit with the public Atom feed prefilled. Readers register or sign in there and subscribe to the atlas. Feedrabbit handles delivery and unsubscribing. The atlas never receives email addresses or stores a mailing list. The [free plan](https://feedrabbit.com/pricing) checks for updates every three hours.
+
+Every successful production build publishes `public/updates.xml` from the same log as the site. Each entry’s UTC timestamp determines its permanent ID and link. Keep it unchanged when correcting the wording of an existing post. A fresh entry announces a new change. Rebuilding the same log creates no new items. Only the production feed is shared with Feedrabbit.
 
 ## Publish an update
 
