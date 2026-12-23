@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-23T22:20:01Z",
+    "title": "Haplogroup atlas email delivery test",
+    "note": "This is a one-time test of email updates. The map and study data are unchanged. No action is needed."
+  },
+  {
     "at": "2026-12-23T21:39:43Z",
     "title": "Email subscriptions",
     "note": "Subscribe through Feedrabbit to get new atlas entries by email, or follow the Atom feed. Each message links directly to the change."
