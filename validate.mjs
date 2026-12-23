@@ -21,7 +21,7 @@ export function validate({ data, sources, tiles, levels, groups, roots, parents 
     }
   }
   const refs = new Set()
-  for (const { ref, source, tile, level, p, n, mix, parts } of data) {
+  for (const { ref, source, tile, level, p, n, count, mix, parts } of data) {
     const lineage = source[0]
     assert(ref && !refs.has(ref), 'Missing or duplicate sample ID ' + ref)
     refs.add(ref)
@@ -34,6 +34,18 @@ export function validate({ data, sources, tiles, levels, groups, roots, parents 
       assert(known[lineage].has(group), 'Unknown group for ' + ref + ' / ' + group)
       assert(Number.isFinite(rate) && rate >= 0 && rate <= 100,
         'Invalid percentage for ' + ref + ' / ' + group)
+      // Some rates sum several six-decimal bins. Check counted panels separately
+      // from studies that only publish rounded percentages.
+      if (count) {
+        const people = Math.round(rate * n / 100)
+        assert(Math.abs(rate - 100 * people / n) < 0.00001,
+          'Frequency inconsistent with sample size for ' + ref + ' / ' + group)
+        const parent = parents[lineage][group]
+        if (parent && Object.hasOwn(p, parent)) {
+          assert(people <= Math.round(p[parent] * n / 100),
+            'Branch exceeds parent count for ' + ref + ' / ' + group)
+        }
+      }
     }
     // Single-marker panels have no composition. Only disjoint bins enter the pie.
     if (!mix) continue
@@ -57,8 +69,8 @@ export function validate({ data, sources, tiles, levels, groups, roots, parents 
     }
   }
 
-  // Some papers provide several tables. Match by article URL, not table ID.
-  const papers = new Set(Object.values(sources).map(s => s.url))
+  // Group tables by source URL for the update log.
+  const citations = new Set(Object.values(sources).map(s => s.url))
   const listed = new Set()
   let previous = Infinity
   for (const { at, title, note, papers: keys = [] } of updates) {
@@ -72,6 +84,6 @@ export function validate({ data, sources, tiles, levels, groups, roots, parents 
       listed.add(url)
     }
   }
-  assert.deepEqual(listed, papers, 'Check paper coverage in the update log')
-  console.log('Validated', data.length, 'samples from', papers.size, 'papers')
+  assert.deepEqual(listed, citations, 'Check source coverage in the update log')
+  console.log('Validated', data.length, 'samples from', citations.size, 'sources')
 }
