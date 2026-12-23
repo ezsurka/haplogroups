@@ -30,6 +30,11 @@ const color=d3.scaleLinear()
  .range(['#fff9c9','#ffe38b','#ffd06a','#faa34e','#ed703a','#d14532','#aa233d','#771840','#421534']).clamp(true);
 const sv=v=>color(v);
 const tiles=atlas.tiles;
+// Fit all published footprints, irrespective of the selected lineage or level.
+const atlasExtent=[
+ Math.min(...tiles.map(t=>t.b[0])),Math.min(...tiles.map(t=>t.b[1])),
+ Math.max(...tiles.map(t=>t.b[2])),Math.max(...tiles.map(t=>t.b[3]))
+];
 const tileOf=d=>tiles[d.tile];
 const anchor=d=>tileOf(d).at;
 const sameArea=(a,b)=>a.tile===b.tile||tileOf(a).over.includes(b.tile);
@@ -275,8 +280,8 @@ function composition(d){
  if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;
 }
 const palette={
- y:{R1b:'#e55736',R1a:'#4845d3',I1:'#08afc5',I2:'#00875e',J1:'#d54694',J2:'#eea710',E:'#853c97',G:'#3986d4',N:'#85b531',Q:'#293b6c',L:'#995536',T:'#ab2348',Iu:'#668993',Ju:'#ae9161',other:'#a9abb1'},
- m:{H:'#e55736',U:'#494bd6',J:'#efa914',T:'#009982',K:'#b23982',V:'#3a90d4',I:'#85b531',W:'#633d82',X:'#964632',M:'#13829a',other:'#a9abb1'}
+ y:{R1b:'#e55736',R1a:'#4845d3',I1:'#08afc5',I2:'#00875e',J1:'#d54694',J2:'#eea710',E:'#853c97',G:'#3986d4',N:'#85b531',Q:'#293b6c',L:'#995536',T:'#ab2348',Iu:'#668993',Ju:'#ae9161',C:'#126b94',O:'#9fbd06',R2:'#c56514',H:'#743b63',D:'#40bb9a',A:'#655b20',B:'#b374bf',other:'#a9abb1'},
+ m:{H:'#e55736',U:'#494bd6',J:'#efa914',T:'#009982',K:'#b23982',V:'#3a90d4',I:'#85b531',W:'#633d82',X:'#964632',M:'#13829a',L:'#825029',A:'#ea7b0e',B:'#8a66dc',F:'#387328',R0a:'#b92449',HV:'#bd7a4d',N1:'#4c684a',R2:'#ab50bd',R0u:'#607d8b',other:'#a9abb1'}
 };
 const modeInfo={
  blend:['blend','Composition','Colors blend by each group’s share of the sample. Click a tile for its pie chart.'],
@@ -286,7 +291,7 @@ const overview=()=>g in modeInfo;
 const info=()=>modeInfo[g]||groupInfo(line,g);
 const mainOf=k=>atlas.parents[line][k]?mainOf(atlas.parents[line][k]):k;
 const groupName=k=>groupInfo(line,k)?.[1]||k;
-const rootLabel=k=>k==='Iu'||k==='Ju'?groupName(k):k==='other'?'Other':k;
+const rootLabel=k=>k.endsWith('u')||k==='HV'?groupName(k):k==='other'?'Other':k;
 function branchPath(k){
  const path=[k];
  while(atlas.parents[line][k]){k=atlas.parents[line][k];path.unshift(k)}
@@ -548,8 +553,8 @@ function showSources(one=false){
  '<p>Map positions use published representative coordinates when available and approximate anchors for named areas otherwise. Where a coordinate conflicts with its place name, the mapped anchor follows the name. Distances use these reference locations, which can fall outside the named tile. Tile placement follows the place label. The nearby list follows the active geographic and size filters. It favors other samples in the same paper when three are within 180 km.</p>'+
  '<p>A small sample can differ from a neighboring one by chance. The optional n ≥ 50 filter hides smaller samples. This threshold has no statistical significance. The sample size filter also updates the counts in the Level menu.</p>'+
  '<p>In Samegrelo and the Galilee, village samples can share a district outline. Use the sample selector to compare them. In Cyprus the six district samples describe Greek Cypriot paternal origins. A study can appear at several geographic levels, and a comparison table can reuse earlier participants. Counts of records do not measure unique participants.</p>'+
- '<h3>Which data are included</h3><p>The atlas includes modern samples from Europe, including European Russia, as well as Turkey, the Caucasus and the Levant. Coverage is uneven. Some papers report one branch only. A parent and its branches can have different sets of locations and should never be added together.</p>'+
- '<p>Group names follow the cited papers, with marker names to distinguish branches. Older studies can resolve fewer subgroups. The maternal U group excludes K. Maternal M is shown only where the study distinguishes it or its assigned descendants. Earlier panels can include it in Other. A branch frequency counts assignments resolved to that branch or below. In partially classified samples, these values are lower bounds. Percentages in separate publications can differ in diagnostic precision, recruitment and sampling year. The atlas is a curated selection of accessible study tables. Regional samples, country totals and published compilations can reuse participants. Neither the record count nor the number of areas represents independent studies. Some panels use predicted assignments or estimated frequencies. See the individual source notes. Percentages come from explicit counts, published rates or sums of separate study categories. Numbers are rounded for display. A numerator is shown only when explicit counts or assignments were used.</p>'+
+ '<h3>Reading regional samples</h3><p>Country views can pool a few study sites or represent one community. They describe the sampled participants. A local study can share the same participants as a province or country record. City boundaries are sometimes approximated by a district. See each sample’s study note for the geographic basis and whether assignments are predicted.</p><p>Iranian maternal locations follow reported birthplaces. The seven UAE emirates reflect Emirati participants. Central Asian studies distinguish paternal origin, sampling site and self-reported population. Locations follow the geographic fields of each study. Western Sahara is mapped separately for samples identified that way, using Natural Earth disputed-area outlines. Map boundaries imply no position on sovereignty.</p><h3>Which data are included</h3><p>The atlas covers modern samples from Europe, including European Russia, the Caucasus, North Africa, the Middle East, Iran, Afghanistan and Central Asia. Coverage is uneven. Some papers report one branch only. A parent and its branches can have different sets of locations and should never be added together.</p>'+
+ '<p>Group names follow the cited papers, with marker names to distinguish branches. Older studies can resolve fewer subgroups. The maternal U group excludes K. The L category groups reported maternal L lineages, excluding M and N. HV (other) excludes assignments to H and V. N1 excludes I. R0 unresolved covers only assignments with no finer label. P58 and Page08 name the same Y marker. Older studies can group recently added categories in Other. A zero refers to the assignments recorded under the study’s classification. Maternal M is shown only where the study distinguishes it or its assigned descendants. Earlier panels can include it in Other. A branch frequency counts assignments resolved to that branch or below. In partially classified samples, these values are lower bounds. Percentages in separate publications can differ in diagnostic precision, recruitment and sampling year. The atlas is a curated selection of accessible study tables. Regional samples, country totals and published compilations can reuse participants. Neither the record count nor the number of areas represents independent studies. Some panels use predicted assignments or estimated frequencies. See the individual source notes. Percentages come from explicit counts, published rates or sums of separate study categories. Numbers are rounded for display. A numerator is shown only when explicit counts or assignments were used.</p>'+
  '<p>In overview modes, “Export CSV” lists the nonzero root shares, measured subtotals and any unresolved remainder used for the color of each sample. In frequency mode, “Export CSV” includes every sample for the active group and filters, even outside the current map view. The file includes source links, table references and the basis for each location.</p>'+
  '<h3>Sources for '+typ[line]+' · '+h(activeName)+' · '+h(levelLabels[$('level').value])+'</h3><p>'+h(info()[2])+'</p>'+used.map(sourceBlock).join('')+
  '<details><summary>Other source tables ('+(ids.length-used.length)+')</summary>'+ids.filter(k=>!used.includes(k)).map(sourceBlock).join('')+'</details><br>'+credits();
@@ -580,7 +585,7 @@ $('level').onchange=$('size').onchange=()=>chooseGroup();
 const base=$('ground'),canvas=$('points'),wrap=$('map'),B=base.getContext('2d'),lettering=$('lettering'),C=lettering.getContext('2d');
 const view=d3.select(canvas);
 let w=0,h=0,ratio=1,unit=1,ox=0,oy=0,z=d3.zoomIdentity,raf=0,settle=0,moving=false,down=null;
-const maxZoom=220;
+const maxZoom=350;
 const clamp=(a,b,c)=>Math.max(a,Math.min(b,c));
 const sx=x=>z.x+z.k*(ox+x*unit),sy=y=>z.y+z.k*(oy+y*unit);
 const visible=d=>sx(anchor(d)[0])>4&&sx(anchor(d)[0])<w-4&&sy(anchor(d)[1])>4&&sy(anchor(d)[1])<h-4;
@@ -610,8 +615,9 @@ function resize(){
  base.width=Math.round(bw*mapRatio);base.height=Math.round(bh*mapRatio);
  B.setTransform(base.width/bw,0,0,base.height/bh,base.width/bw*pad,base.height/bh*pad);
  const mw=w<550?15:28,mh=w<550?60:34;
- unit=Math.min((w-2*mw)/5360,(h-mh-33)/4810);
- ox=w/2-795*unit;oy=(h+mh-33)/2+150*unit;
+ const [left,top,right,bottom]=atlasExtent;
+ unit=Math.min((w-2*mw)/(right-left),(h-mh-33)/(bottom-top));
+ ox=w/2-(left+right)*unit/2;oy=(h+mh-33)/2-(top+bottom)*unit/2;
  zoom.translateExtent([[-.7*w,-.7*h],[w*1.7,h*1.7]]);
  painted=null;frameKey='';
  if(oldw&&z.k>1.001){
@@ -746,7 +752,7 @@ function labelPlan(){
  };
  for(let i=0;i<atlas.names.length;i++){
   const [name,x,y]=atlas.names[i],size=small?10:11;
-  const start=(i<16||['Turkey','Türkiye','Syria','Georgia'].includes(name))?(small&&i>7?.051:0):i<30?.095:.15;
+  const start=(i<16||['Turkey','Türkiye','Syria','Georgia','Morocco','Algeria','Libya','Egypt','Iran','Saudi Arabia','Kazakhstan','Sudan','Mauritania','Uzbekistan','Afghanistan'].includes(name))?(small&&i>7&&i<16?.051:0):i<30?.095:.15;
   add(places,x,y,[name.toUpperCase()],{font:['500 '+size+'px Arial'],ink:'#30433f',halo:'#fffef2d9'},start,.433);
  }
  for(const [name,x,y] of atlas.seas){
@@ -921,6 +927,27 @@ $('mapCredits').onclick=()=>{
  pane.scrollIntoView({block:'start'});
 };
 const regionViews={
+ northafrica:[81, 3094, 7238, 3528],
+ maghreb:[-658, 2723, 5465, 2636],
+ morocco:[-1946, 2294, 2155, 1567],
+ algeria:[-833, 2615, 2497, 2329],
+ tunisia:[-43, 2014, 462, 935],
+ nile:[2226, 3245, 2090, 3166],
+ mideast:[3640, 1860, 3206, 3993],
+ arabia:[3688, 2490, 3035, 2482],
+ gulf:[4006, 1761, 1253, 618],
+ emirates:[4328, 1761, 479, 618],
+ yemen:[4227, 2985, 1568, 1293],
+ iraq:[3133, 1357, 1175, 984],
+ iran:[3906, 896, 2565, 1679],
+ centralasia:[3773, -966, 2992, 3563],
+ kazakhstan:[3691, -1146, 2795, 3130],
+ uzbekistan:[4007, -441, 1531, 1134],
+ kyrgyzstan:[4632, -1027, 570, 1132],
+ tajikistan:[4726, -541, 705, 704],
+ turkmenistan:[3930, 130, 1436, 932],
+ afghanistan:[4690, 59, 932, 1913],
+
  isles:[-890, -420, 1230, 1440],
  nordic:[68, -1310, 3990, 2290],
  baltic:[886, -625, 910, 940],
@@ -952,7 +979,28 @@ $('go').onchange=e=>{
  const code=e.target.value,area=regionViews[code];e.target.value='';
  if(!area)return home();
  const [x,y,dx,dy]=area,k=Math.min(maxZoom,Math.max(1.03,Math.min(w/dx,(h-40)/dy)/unit));
- const countries={isles:['United Kingdom', 'Ireland', 'Isle of Man'],nordic:['Norway', 'Sweden', 'Denmark', 'Finland', 'Iceland', 'Faroe Islands'],baltic:['Estonia', 'Latvia', 'Lithuania'],poland:['Poland'],cyprus:['Cyprus'],mingrelia:['Georgia'],galilee:['Israel', 'Golan Heights'],alps:['Austria','Italy'],basque:['Spain','France'],albania:['Albania'],mani:['Greece'],harghita:['Romania'],sard:['Italy'],corsica:['France'],iberia:['Spain','Portugal'],sicily:['Italy'],carpathians:['Romania'],hungary:['Hungary','Hungary and Slovakia'],bodrog:['Hungary','Slovakia','Hungary and Slovakia'],balkans:['Serbia','Montenegro','Croatia','Kosovo','North Macedonia','Bosnia and Herzegovina','Bulgaria','Albania','Greece','Slovenia'],anatolia:['Turkey'],levant:['Lebanon','Syria','Jordan','Israel','Palestine','Golan Heights'],cauc:['Armenia','Azerbaijan','Georgia','Russia'],rus:['Russia']}[code];
+ const countries={
+  northafrica:["Morocco", "Western Sahara", "Mauritania", "Algeria", "Tunisia", "Libya", "Egypt", "Sudan"],
+  maghreb:["Morocco", "Western Sahara", "Algeria", "Tunisia", "Libya", "Mauritania"],
+  morocco:["Morocco"],
+  algeria:["Algeria"],
+  tunisia:["Tunisia"],
+  nile:["Egypt", "Sudan"],
+  mideast:["Iran", "Iraq", "Saudi Arabia", "Syria", "Oman", "Yemen", "Kuwait", "Israel", "Lebanon", "United Arab Emirates", "Jordan", "Qatar", "Bahrain"],
+  arabia:["Saudi Arabia", "Oman", "Yemen", "United Arab Emirates", "Qatar", "Kuwait", "Bahrain"],
+  gulf:["Kuwait", "Qatar", "United Arab Emirates", "Bahrain"],
+  emirates:["United Arab Emirates"],
+  yemen:["Yemen"],
+  iraq:["Iraq"],
+  iran:["Iran"],
+  centralasia:["Kazakhstan", "Uzbekistan", "Turkmenistan", "Kyrgyzstan", "Tajikistan"],
+  kazakhstan:["Kazakhstan"],
+  uzbekistan:["Uzbekistan"],
+  kyrgyzstan:["Kyrgyzstan"],
+  tajikistan:["Tajikistan"],
+  turkmenistan:["Turkmenistan"],
+  afghanistan:["Afghanistan"],
+  isles:['United Kingdom', 'Ireland', 'Isle of Man'],nordic:['Norway', 'Sweden', 'Denmark', 'Finland', 'Iceland', 'Faroe Islands'],baltic:['Estonia', 'Latvia', 'Lithuania'],poland:['Poland'],cyprus:['Cyprus'],mingrelia:['Georgia'],galilee:['Israel', 'Golan Heights'],alps:['Austria','Italy'],basque:['Spain','France'],albania:['Albania'],mani:['Greece'],harghita:['Romania'],sard:['Italy'],corsica:['France'],iberia:['Spain','Portugal'],sicily:['Italy'],carpathians:['Romania'],hungary:['Hungary','Hungary and Slovakia'],bodrog:['Hungary','Slovakia','Hungary and Slovakia'],balkans:['Serbia','Montenegro','Croatia','Kosovo','North Macedonia','Bosnia and Herzegovina','Bulgaria','Albania','Greece','Slovenia'],anatolia:['Turkey'],levant:['Lebanon','Syria','Jordan','Israel','Palestine','Golan Heights'],cauc:['Armenia','Azerbaijan','Georgia','Russia'],rus:['Russia']}[code];
  if(countries){
   if(promoted)resetTiles();
   const candidates=order.filter(d=>{

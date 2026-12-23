@@ -483,3 +483,9 @@ dialog:has(.profilehead){width:min(738px,94%)}
 .levelpicker>svg{stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #mapCredits{pointer-events:auto;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 @media(max-width:385px){.sourcecap{font-size:8.5px}}
+
+/* Keep both lineages compact as the key wraps on narrower maps. */
+@media(min-width: 930px){
+ #mixkey{column-gap:9px}
+ .overview .legend{column-gap:18px;padding-inline:14px}
+}

@@ -2,7 +2,14 @@
 
 [Open the atlas](https://haplogroups.vercel.app/) · [Update log](https://haplogroups.vercel.app/#update-log)
 
-The atlas compares published paternal and maternal haplogroup frequencies across Europe and neighboring regions. The source and sampling notes travel with the map.
+The atlas compares published paternal and maternal haplogroup frequencies across Europe, the Caucasus, North Africa, the Middle East, Iran, Afghanistan and Central Asia. The source and sampling notes travel with the map.
+
+## Reading the data
+
+- **Go to region** centers the map. **Level** filters the geographic unit reported in each study. A hatched outline approximates a study site or sample area.
+- A country record may pool selected sites or represent one sampled community. The same people can occur in a local record, a country total and a later paper. Sample sizes across records cannot be added to count individuals.
+- Each entry in `p` uses the full sample as its denominator. A missing key means no comparable rate is available. Single-marker studies appear on the corresponding frequency maps. The 0–100% scale is fixed.
+- `mix` stores mutually exclusive composition categories. The slices in `parts` divide each category into reported branches and any remainder. Combined paternal I and J totals never enter the pie alongside I1, I2, J1 or J2.
 
 ## Build and preview
 

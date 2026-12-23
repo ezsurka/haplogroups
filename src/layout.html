@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haplogroup atlas · Europe and neighboring regions</title>
+<title>Haplogroup atlas · Europe, North Africa, the Middle East and Central Asia</title>
 <style>/*STYLES*/</style>
 </head>
 <body>
@@ -65,7 +65,12 @@
     <span id="mapgroup"></span>
     <div id="measure"></div>
    </div>
-   <div class="navigate"><select id="go" aria-label="Go to region"><option value="" disabled selected>Go to region</option><option value="all">Full map</option><option value="euro">Europe</option><option value="isles">Britain and Ireland</option><option value="nordic">Nordic countries</option><option value="baltic">Baltic states</option><option value="poland">Poland</option><option value="iberia">Iberia</option><option value="basque">Basque Country</option><option value="alps">Eastern Alps</option><option value="corsica">Corsica</option><option value="sard">Sardinia</option><option value="sicily">Sicily</option><option value="hungary">Hungary</option><option value="bodrog">Bodrogköz</option><option value="balkans">Balkans</option><option value="albania">Albania</option><option value="mani">Deep Mani</option><option value="carpathians">Romania</option><option value="harghita">Harghita</option><option value="rus">European Russia</option><option value="anatolia">Turkey</option><option value="cyprus">Cyprus</option><option value="cauc">Caucasus</option><option value="mingrelia">Samegrelo</option><option value="levant">Levant</option><option value="galilee">Galilee and Carmel</option></select><svg><use href="#down"/></svg></div>
+   <div class="navigate"><select id="go" aria-label="Go to region"><option value="" disabled selected>Go to region</option><option value="all">Full map</option>
+    <optgroup label="Europe"><option value="euro">Europe</option><option value="isles">Britain and Ireland</option><option value="nordic">Nordic countries</option><option value="baltic">Baltic states</option><option value="poland">Poland</option><option value="iberia">Iberia</option><option value="basque">Basque Country</option><option value="alps">Eastern Alps</option><option value="corsica">Corsica</option><option value="sard">Sardinia</option><option value="sicily">Sicily</option><option value="hungary">Hungary</option><option value="bodrog">Bodrogköz</option><option value="balkans">Balkans</option><option value="albania">Albania</option><option value="mani">Deep Mani</option><option value="carpathians">Romania</option><option value="harghita">Harghita</option><option value="rus">European Russia</option></optgroup>
+    <optgroup label="North Africa"><option value="northafrica">North Africa</option><option value="maghreb">Maghreb</option><option value="morocco">Morocco</option><option value="algeria">Algeria</option><option value="tunisia">Tunisia</option><option value="nile">Egypt and Sudan</option></optgroup>
+    <optgroup label="Middle East and Caucasus"><option value="mideast">Middle East</option><option value="anatolia">Turkey</option><option value="cyprus">Cyprus</option><option value="cauc">Caucasus</option><option value="mingrelia">Samegrelo</option><option value="levant">Levant</option><option value="galilee">Galilee and Carmel</option><option value="arabia">Arabian Peninsula</option><option value="gulf">Gulf states</option><option value="emirates">United Arab Emirates</option><option value="yemen">Yemen</option><option value="iraq">Iraq</option><option value="iran">Iran</option></optgroup>
+    <optgroup label="Central Asia and Afghanistan"><option value="centralasia">Central Asia</option><option value="kazakhstan">Kazakhstan</option><option value="uzbekistan">Uzbekistan</option><option value="kyrgyzstan">Kyrgyzstan</option><option value="tajikistan">Tajikistan</option><option value="turkmenistan">Turkmenistan</option><option value="afghanistan">Afghanistan</option></optgroup>
+   </select><svg><use href="#down"/></svg></div>
    <div class="tools">
     <div><button id="plusBtn" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button><button id="minusBtn" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button></div>
     <button id="resetBtn" aria-label="Fit full map" title="Fit full map"><svg><use href="#reset"/></svg></button>
