@@ -16,15 +16,17 @@ The atlas compares published paternal and maternal haplogroup frequencies across
 
 Run `node build.mjs` with Node.js 18 or newer. The build uses only built-in Node modules. Open `public/index.html` in a browser to test the self-contained site. The same file works offline.
 
-Run `node --test` to check the update feed. The HTML embeds the production feed address, so signing up from a preview or offline copy follows the live site.
+Run `node --test` to check the daily digest, links and feed endpoint. The HTML embeds the production feed address, so signing up from a preview or offline copy follows the live site.
 
 The local and Vercel builds run the same checks for invalid frequencies, missing samples or map references, incomplete study citations in the update log, and JavaScript syntax errors. A failed build keeps the previous production version online.
 
 ## Email updates
 
-The Subscribe button opens a link to Feedrabbit with the public Atom feed prefilled. Readers register or sign in there and subscribe to the atlas. Feedrabbit handles delivery and unsubscribing. The atlas never receives email addresses or stores a mailing list. The [free plan](https://feedrabbit.com/pricing) checks for updates every three hours.
+The Subscribe button opens Feedrabbit with the [public Atom feed](https://haplogroups.vercel.app/updates.xml) prefilled. Feedrabbit handles delivery and unsubscribing. The atlas never receives email addresses or stores a mailing list. Existing subscriptions use the same URL. Delivery time depends on [Feedrabbit’s polling interval](https://feedrabbit.com/pricing) and each reader’s settings.
 
-Every successful production build publishes `public/updates.xml` from the same log as the site. Each entry’s UTC timestamp determines its permanent ID and link. Keep it unchanged when correcting the wording of an existing post. A fresh entry announces a new change. Rebuilding the same log creates no new items. Only the production feed is shared with Feedrabbit.
+The site shows changes immediately. At midnight UTC the feed makes one digest available for the day just ended, skipping empty days. It includes every title, time, note and entry link. The digest link highlights the corresponding entries in the log. Posts already published individually keep their IDs and content, including the two earlier releases on the transition day.
+
+Vercel routes `/updates.xml` to `api/updates.mjs`. Each request uses the current UTC date and the deployed log, so a day closes even without another build or a scheduled job. Digest IDs and timestamps depend only on the date. Keep the original timestamps on corrections and use the actual publication time for each new change. Backdating a new item into a closed day can cause readers to miss it.
 
 ## Publish an update
 
@@ -33,6 +35,6 @@ Every successful production build publishes `public/updates.xml` from the same l
 3. Build locally. Check both lineages, study links, the update log, and the affected map or filters.
 4. Push a branch for a Vercel preview. Merging or pushing to `main` publishes to [haplogroups.vercel.app](https://haplogroups.vercel.app/). Verify the live page after deployment.
 
-Vercel builds the repository with `node build.mjs` and serves only `public/`. Everything embedded in the resulting HTML is public. Keep raw research files and credentials outside this repository.
+Vercel builds the repository with `node build.mjs`, serves the static atlas from `public/` and runs the feed function under `api/`. Everything embedded in the resulting HTML is public. Keep raw research files and credentials outside this repository.
 
 D3 is included with its license in `src/geo/`. See **Data & methods** in the atlas for study citations, map credits and boundary licenses.

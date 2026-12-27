@@ -4,19 +4,18 @@
   "buildCommand": "node build.mjs",
   "installCommand": "",
   "outputDirectory": "public",
+  "functions": {
+    "api/updates.mjs": { "includeFiles": "src/updates.json" }
+  },
+  "rewrites": [
+    { "source": "/updates.xml", "destination": "/api/updates" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {"key": "X-Content-Type-Options", "value": "nosniff"},
         {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}
-      ]
-    },
-    {
-      "source": "/updates.xml",
-      "headers": [
-        {"key": "Content-Type", "value": "application/atom+xml; charset=utf-8"},
-        {"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}
       ]
     }
   ]

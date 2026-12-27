@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-27T22:22:18Z",
+    "title": "Daily email digest",
+    "note": "The atlas now groups each day’s changes into one email after midnight UTC. Each item links to its update log entry. Existing subscriptions continue automatically."
+  },
+  {
     "at": "2026-12-27T17:49:03Z",
     "title": "Sample composition in every map view",
     "note": "Click or tap a tile to see its pie chart while keeping your selected haplogroup or branch. When a full breakdown is unavailable, the chart shows the selected share and the rest of the sample."

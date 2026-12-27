@@ -2,6 +2,18 @@
 const site = 'https://haplogroups.vercel.app/'
 export const feedURL = site + 'updates.xml'
 
+// Keep every post published before the switch intact, including earlier
+// releases on the first digest day. Repackaging them would resend old news.
+const lastIndividual = Date.parse('2026-12-27T17:49:03Z')
+const updateURL = at => site + '?update=' + Date.parse(at)
+const dayLabel = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'
+})
+
+export function digestDay({ at }) {
+  return Date.parse(at) > lastIndividual ? at.slice(0, 10) : undefined
+}
+
 function xml(text) {
   if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/u.test(text)) {
     throw new Error('Unsupported XML character in update log')
@@ -9,21 +21,55 @@ function xml(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
-export function updateFeed(updates) {
-  // The log already enforces unique UTC timestamps. Rebuilding or editing a
-  // description must preserve the identity of every existing release.
-  const entries = updates.map(({ at, title, note }) => {
-    const url = site + '?update=' + Date.parse(at)
-    const published = new Date(at).toISOString()
-    return `  <entry>
+function digest([day, items]) {
+  const date = new Date(day + 'T00:00:00Z')
+  const count = items.length
+  // Escape the text inside each HTML paragraph here. The Atom serializer
+  // then escapes the entire HTML fragment as XML character data.
+  const content = items.map(({ at, title, note }) =>
+    `<p><strong><a href="${updateURL(at)}">${xml(title)}</a></strong> · ${at.slice(11, 16)} UTC<br>${xml(note)}</p>`
+  ).join('\n')
+  return {
+    url: site + '?digest=' + day,
+    title: `Atlas digest · ${dayLabel.format(date)} · ${count} ${count === 1 ? 'update' : 'updates'}`,
+    published: new Date(date.getTime() + 86400000).toISOString(),
+    type: 'html',
+    content
+  }
+}
+
+function entry({ url, title, published, type, content }) {
+  return `  <entry>
     <id>${url}</id>
     <link rel="alternate" href="${url}"/>
     <title>${xml(title)}</title>
     <published>${published}</published>
     <updated>${published}</updated>
-    <content type="text">${xml(note)}</content>
+    <content type="${type}">${xml(content)}</content>
   </entry>`
-  })
+}
+
+export function updateFeed(updates, now = Date.now()) {
+  const today = new Date(now).toISOString().slice(0, 10)
+  const days = new Map()
+  const previous = []
+  // The log is validated newest first. Wait until a UTC day ends so that
+  // even a reader polling between deployments receives the complete digest.
+  for (const update of updates) {
+    const day = digestDay(update)
+    if (!day) {
+      const { at, title, note } = update
+      previous.push({
+        url: updateURL(at), title, published: new Date(at).toISOString(),
+        type: 'text', content: note
+      })
+    } else if (day < today) {
+      if (!days.has(day)) days.set(day, [])
+      days.get(day).push(update)
+    }
+  }
+  const posts = [...days].map(digest).concat(previous)
+  const latest = posts[0]?.published ?? new Date(lastIndividual).toISOString()
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <id>${feedURL}</id>
@@ -32,8 +78,8 @@ export function updateFeed(updates) {
   <author><name>Haplogroup atlas</name></author>
   <link rel="self" type="application/atom+xml" href="${feedURL}"/>
   <link rel="alternate" href="${site}#update-log"/>
-  <updated>${new Date(updates[0].at).toISOString()}</updated>
-${entries.join('\n')}
+  <updated>${latest}</updated>
+${posts.map(entry).join('\n')}
 </feed>
 `
 }

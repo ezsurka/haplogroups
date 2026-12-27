@@ -1,8 +1,8 @@
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { validate } from './validate.mjs'
-import { feedURL, updateFeed } from './feed.mjs'
+import { digestDay, feedURL, updateFeed } from './feed.mjs'
 
 const source = name => readFileSync(new URL('src/' + name, import.meta.url), 'utf8')
 const output = fileURLToPath(new URL('public/', import.meta.url))
@@ -22,7 +22,7 @@ const blocks = {
   STYLES: source('atlas.css'),
   D3: '/*!\n' + source('geo/license') + '*/\n' + source('geo/d3.js'),
   DATA: source('dataset.json').replaceAll('<', '\\u003c'),
-  UPDATES: JSON.stringify(updates).replaceAll('<', '\\u003c'),
+  UPDATES: JSON.stringify(updates.map(u => ({ ...u, digest: digestDay(u) }))).replaceAll('<', '\\u003c'),
   GEO: source('map.json').replaceAll('<', '\\u003c'),
   APP: source('atlas.js')
 }
@@ -33,7 +33,8 @@ for (const name of Object.keys(blocks)) {
   }
 }
 validate(JSON.parse(blocks.DATA), JSON.parse(blocks.GEO), updates)
-const feed = updateFeed(updates)
+// Validate pending content too, before it becomes visible at midnight.
+updateFeed(updates, Date.parse(updates[0].at) + 86400000)
 const html = template.replace(/\/\*([A-Z][A-Z0-9]*)\*\//g, (_, name) => {
   if (!Object.hasOwn(blocks, name)) throw new Error('Unknown template slot ' + name)
   return blocks[name]
@@ -46,10 +47,11 @@ for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
 
 mkdirSync(output, { recursive: true })
 writeFileSync(output + 'index.html', html)
-writeFileSync(output + 'updates.xml', feed)
+// A stale static file from an older build would shadow the feed function.
+rmSync(output + 'updates.xml', { force: true })
 writeFileSync(output + 'favicon.svg', icon)
 for (const name of ['favicon.ico', 'apple-touch-icon.png']) {
   copyFileSync(new URL('src/' + name, import.meta.url), output + name)
 }
-console.log('Built public/updates.xml (' + updates.length + ' releases)')
+console.log('Validated daily feed (' + updates.length + ' log entries)')
 console.log('Built public/index.html (' + Buffer.byteLength(html) + ' bytes)')

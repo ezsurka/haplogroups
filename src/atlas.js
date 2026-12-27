@@ -530,7 +530,7 @@ function showUpdates(selected){
   const refs=papers.map(key=>sources[key]).sort((a,b)=>a.cite.localeCompare(b.cite,'en'));
   const links=refs.map(s=>'<li>'+sourceLink(s.url,s.cite+' ↗')+'<span>'+h(s.title)+'</span></li>').join('');
   const list=refs.length?'<details><summary>'+num(refs.length,'source')+icon('down')+'</summary><ul>'+links+'</ul></details>':'';
-  const linked=String(when.getTime())===selected?' linked':'';
+  const linked=selected?.has(at)?' linked':'';
   return '<li class="release'+linked+'"><time datetime="'+h(at)+'">'+date.format(when)+' <span>'+clock.format(when)+' UTC</span></time>'+
    '<div class="releasebody"><h3>'+(i===0?'<span class="latest">Latest</span> ':'')+h(title)+'</h3>'+
    '<p>'+h(note)+'</p>'+list+'</div></li>';
@@ -1115,8 +1115,11 @@ new ResizeObserver(resize).observe(wrap);
 function openUpdateLink(){
  if(location.hash==='#subscribe')return showSubscription();
  if(location.hash==='#update-log')return showUpdates();
- const selected=new URLSearchParams(location.search).get('update');
- if(selected&&updates.some(e=>String(Date.parse(e.at))===selected))showUpdates(selected);
+ const params=new URLSearchParams(location.search);
+ const stamp=params.get('update'),day=params.get('digest');
+ if(!stamp&&!day)return;
+ const matches=updates.filter(e=>stamp?String(Date.parse(e.at))===stamp:e.digest===day);
+ if(matches.length)showUpdates(new Set(matches.map(e=>e.at)));
 }
 window.addEventListener('hashchange',openUpdateLink);
 openUpdateLink();
