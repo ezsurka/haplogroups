@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { validate } from './validate.mjs'
@@ -8,9 +8,16 @@ const source = name => readFileSync(new URL('src/' + name, import.meta.url), 'ut
 const output = fileURLToPath(new URL('public/', import.meta.url))
 const template = source('layout.html')
 const updates = JSON.parse(source('updates.json'))
+const helix = source('helix.svg').trim()
+const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 50 50">
+  <circle cx="20" cy="20" r="24.5" fill="#fffefa" stroke="#bdd5cf"/>
+  ${helix}
+</svg>`
 
 // Keep the published frequency precision and the original map coordinates intact.
 const blocks = {
+  HELIX: helix,
+  ICON: 'data:image/svg+xml;base64,' + Buffer.from(icon).toString('base64'),
   FEED: feedURL,
   STYLES: source('atlas.css'),
   D3: '/*!\n' + source('geo/license') + '*/\n' + source('geo/d3.js'),
@@ -40,5 +47,9 @@ for (const [, script] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
 mkdirSync(output, { recursive: true })
 writeFileSync(output + 'index.html', html)
 writeFileSync(output + 'updates.xml', feed)
+writeFileSync(output + 'favicon.svg', icon)
+for (const name of ['favicon.ico', 'apple-touch-icon.png']) {
+  copyFileSync(new URL('src/' + name, import.meta.url), output + name)
+}
 console.log('Built public/updates.xml (' + updates.length + ' releases)')
 console.log('Built public/index.html (' + Buffer.byteLength(html) + ' bytes)')

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="logo" width="40" height="40" viewBox="0 0 40 40" fill="none" overflow="visible" aria-hidden="true">
+  <g transform="rotate(32 20 20)" stroke-linecap="round">
+    <path d="M10 3c0 15 20 18 20 34" stroke="#ad492e" stroke-width="3.1"/>
+    <path d="M30 3c0 15-20 18-20 34" stroke="#14585a" stroke-width="3.1"/>
+    <path d="M14 5h12m-10 5h8m-5 5h2M14 35h12m-10-5h8m-5-5h2" stroke="#477979" stroke-width="1.85"/>
+  </g>
+</svg>
