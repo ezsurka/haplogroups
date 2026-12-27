@@ -354,7 +354,8 @@ header{height:61px}footer{min-height:36px;padding:8px 22px}.choice{padding-top:1
 #slices b{margin-left:auto;font-weight:600;font-size:14px}
 #slices>div+div{border-top:1px solid #e3e8e5}
 #slices .lit{background:#edf3f1}
-#slices button:hover span{text-decoration:underline;text-underline-offset:2px}
+#slices>div:not(.lit) button:hover{color:inherit}
+#slices .lit button:hover span{text-decoration:underline;text-underline-offset:2px}
 .chartnotes{border-top:1px solid var(--rule);padding:11px 0 4px;line-height:1.45}
 .chartnotes div{margin-bottom:4px}
 .piesource{margin-top:10px;color:var(--green);font-weight:600;font-size:13px}

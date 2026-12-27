@@ -1,5 +1,10 @@
 [
   {
+    "at": "2026-12-27T17:49:03Z",
+    "title": "Sample composition in every map view",
+    "note": "Click or tap a tile to see its pie chart while keeping your selected haplogroup or branch. When a full breakdown is unavailable, the chart shows the selected share and the rest of the sample."
+  },
+  {
     "at": "2026-12-27T17:29:30Z",
     "title": "Atlas icon for browser tabs",
     "note": "The DNA helix now appears on a light circle so it stays visible in dark browser tabs and bookmarks."

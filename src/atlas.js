@@ -108,6 +108,15 @@ $('alternatives').onclick=showVariants;
 const num=(n,s)=>fmt(n)+' '+s+(n===1?'':'s');
 const dist=(a,b)=>6371*d3.geoDistance([a.lon,a.lat],[b.lon,b.lat]);
 function sectors(d,split){
+ // Marker panels may report overlapping parents and descendants. Only the
+ // selected frequency and its complement form a partition of this sample.
+ if(!d.mix){
+  const rt=mainOf(g),v=d.p[g];
+  return [
+   {rt,k:g,label:groupName(g),v,fill:palette[line][rt]||'#14585a'},
+   {rt:'other',k:'other',label:'Rest of sample',v:100-v,fill:palette[line].other}
+  ];
+ }
  const {ranked}=viewStats.get(d),items=[];
  for(const [rt,v]of ranked){
   const base=palette[line][rt],rows=split&&d.parts?.[rt];
@@ -142,28 +151,30 @@ function pie(items,mini=false,roots=null){
   return '<text x="'+x+'" y="'+y+'" dy=".34em" text-anchor="middle" fill="'+ink+'" font-size="'+(one?18:10)+'" font-weight="600">'+escapeHtml(label)+'</text>';
  }).join('');
  const desc=roots?'Main groups in the center. Tinted outer slices show the branches.':'Pie chart of sample composition.';
- return '<svg class="pie'+(mini?' thumbnail':'')+'" viewBox="-112 -112 224 224" '+(mini?'aria-hidden="true"':'role="img" aria-label="'+desc+' The full breakdown follows."')+'>'+mid+wedges+labels+'</svg>';
+ return '<svg class="pie'+(mini?' thumbnail':'')+'" viewBox="-112 -112 224 224" '+(mini?'aria-hidden="true"':'role="img" aria-label="'+desc+' The values are listed below."')+'>'+mid+wedges+labels+'</svg>';
 }
 function miniPanel(d){
  $('value').innerHTML='<button id="openChart">'+pie(sectors(d,false),true)+'<span><b>'+escapeHtml(caption(d))+'</b><small>n = '+fmt(d.n)+'</small></span><strong>View pie '+icon('link')+'</strong></button>';
  $('openChart').onclick=()=>composition(d);
 }
 function inspect(d,pan=false,where=null){
+ if(!d)return;
  choose(d,pan,where);
- if(overview())composition(d);
+ composition(d);
 }
 function composition(d){
- const h=escapeHtml,s=sources[d.source],partial=Object.entries(d.partial||{}).filter(([rt])=>d.mix[rt]);
- const canSplit=!!d.parts||Object.keys(d.p).some(k=>k in atlas.parents[line]);
+ const h=escapeHtml,s=sources[d.source],partial=Object.entries(d.partial||{}).filter(([rt])=>d.mix?.[rt]);
+ const canSplit=!!d.mix&&(!!d.parts||Object.keys(d.p).some(k=>k in atlas.parents[line]));
  $('modalTitle').textContent='Sample composition';
  const note=(d.source==='yFI'?'Volunteer sample with some predicted assignments. ':'')+(d.n<50?'Small sample. One observation represents '+(100/d.n).toFixed(1)+' percentage points. ':'')+(d.warning||'');
- $('methods').innerHTML='<div class="profilehead"><div><h3>'+h(d.area)+'</h3><span>'+h(locLabel(d))+' · '+typ[line]+' · n = '+fmt(d.n)+'</span></div>'+
- (canSplit?'<div class="pieswitch" role="group" aria-label="Pie detail"><button id="rootsOnly" aria-pressed="true">Roots</button><button id="splitPie" aria-pressed="false">Branches</button></div>':'<div class="noSplit">Main groups only</div>')+'</div>'+
+ const mapped=overview()?'':' · <b class="mappedShare">'+h(groupName(g))+' '+h(pct(d.p[g]))+'</b>';
+ $('methods').innerHTML='<div class="profilehead"><div><h3>'+h(d.area)+'</h3><span>'+h(locLabel(d))+' · '+typ[line]+' · n = '+fmt(d.n)+mapped+'</span></div>'+
+ (canSplit?'<div class="pieswitch" role="group" aria-label="Pie detail"><button id="rootsOnly" aria-pressed="true">Roots</button><button id="splitPie" aria-pressed="false">Branches</button></div>':'<div class="noSplit">'+(d.mix?'Main groups only':'Selected frequency only')+'</div>')+'</div>'+
  (note?'<p class="tiny">'+h(note)+'</p>':'')+
  '<div id="focusbar" hidden><label for="focusGroup">Focus on</label><select id="focusGroup"></select><span>Group in center · branches outside</span></div><div class="graph"><div class="wheel"><div id="sectors"></div><div id="readout"></div></div><div class="sliceBox"><div class="columnHeads" hidden><span>Group / branch</span><span>Of group</span><span>Of sample</span></div><div id="slices" tabindex="0" role="list" aria-label="Shares of the full sample"></div><button id="tall" hidden></button></div></div>'+
  '<div id="inclusive"></div><div class="chartnotes"><div id="chartGuide"></div>'+
  (partial.length?'<div><b>* Measured branches only.</b> '+partial.map(([rt,ks])=>h(rootLabel(rt))+' includes '+ks.map(k=>h(groupName(k))).join(', ')+'.').join(' ')+'</div>':'')+
- (d.mix.other?'<div>Other includes unresolved calls, groups outside this panel and small rounding differences.</div>':'')+
+ (d.mix?.other?'<div>Other includes unresolved calls, groups outside this panel and small rounding differences.</div>':'')+
  (d.rounded?'<div>The reported total slightly exceeds 100% due to rounding. Chart shares are adjusted proportionally.</div>':'')+
  (d.proxy?'<div>Approximate area · '+h(d.extent)+'</div>':'')+
  (d.note?'<div>'+h(d.note)+'</div>':'')+'</div>'+
@@ -188,13 +199,18 @@ function composition(d){
   graph.classList.toggle('split',split);
   graph.querySelector('.columnHeads').hidden=!split;
   $('sectors').innerHTML=pie(items,false,split?roots:null);
-  $('chartGuide').textContent=split&&!d.parts?'Only zero shares were reported below the main groups. Open All measured branches to see the values.':split?'Tints show distinct branches. “Rest” is the share left at that level. A solid color means no finer assignment was reported.':canSplit?'Each slice shows a share of the full sample. Select Branches for the breakdown within each group.':'No finer branch assignments were available for this sample.';
+  if(!d.mix)$('chartGuide').textContent='A full breakdown is unavailable. Gray shows the rest of this sample.';
+  else if(split)$('chartGuide').textContent=d.parts?'Tints show distinct branches. “Rest” is the share left at that level. A solid color means no finer assignment was reported.':'Only zero shares were reported below the main groups. Open All measured branches to see the values.';
+  else $('chartGuide').textContent=canSplit?'Each slice shows a share of the full sample. Select Branches for the breakdown within each group.':'No finer branch assignments were available for this sample.';
   const list=$('slices'),arcs=[...$('sectors').querySelectorAll('path[data-index]')];
   const centers=[...$('sectors').querySelectorAll('path[data-root]')],cells=[],headings={};
   list.replaceChildren();list.scrollTop=0;
   const swatch=color=>'<i aria-hidden="true" style="background:'+color+'"></i>';
   const context=focus==='all'?'Full sample · 100%':focus+' · '+pct(d.mix[focus])+' of sample';
+  let highlighted,highlightedRoot;
   const show=(i,rt)=>{
+   if(i===highlighted&&rt===highlightedRoot)return;
+   highlighted=i;highlightedRoot=rt;
    const a=items[i],group=a?.rt||rt;
    const note=a?a.label+' · '+pct(a.v)+(split&&d.parts?.[a.rt]?' of sample':''):rt?rootLabel(rt)+' · '+pct(d.mix[rt]):context;
    $('readout').textContent=note;
@@ -219,7 +235,7 @@ function composition(d){
     button.setAttribute('aria-label',button.title);
     button.innerHTML=swatch(palette[line][a.rt])+'<span>'+a.rt+(d.partial?.[a.rt]?'*':'')+' <small>'+(focus===a.rt?'Show all':'Focus')+'</small></span><b>'+h(pct(d.mix[a.rt]))+'</b>';
     button.onclick=()=>toggleGroup(a.rt);
-    button.onmouseenter=button.onfocus=()=>show(null,a.rt);
+    button.onpointermove=button.onfocus=()=>show(null,a.rt);
     button.onmouseleave=button.onblur=()=>show(null);
     header.append(button);list.append(header);headings[a.rt]=header;
    }
@@ -234,26 +250,28 @@ function composition(d){
     cell.onclick=()=>go(a.k);
    }
    li.append(cell);list.append(li);cells.push(li);
-   cell.onmouseenter=cell.onfocus=()=>show(i);cell.onblur=cell.onmouseleave=()=>show(null);
-   arcs[i].onmouseenter=()=>{show(i);reveal(li)};
+   // Opening the dialog under a stationary pointer fires mouseenter.
+   cell.onpointermove=cell.onfocus=()=>show(i);cell.onblur=cell.onmouseleave=()=>show(null);
+   arcs[i].onpointermove=()=>{if(highlighted!==i){show(i);reveal(li)}};
    arcs[i].onmouseleave=()=>show(null);
    arcs[i].onclick=()=>{show(i);reveal(li)};
   });
   for(const arc of centers){
    const rt=arc.dataset.root,canFocus=!!d.parts?.[rt];
    arc.classList.toggle('zoomable',canFocus);
-   arc.onmouseenter=()=>{show(null,rt);reveal(headings[rt]||cells[items.findIndex(a=>a.rt===rt)])};
+   arc.onpointermove=()=>{if(highlightedRoot===rt)return;show(null,rt);reveal(headings[rt]||cells[items.findIndex(a=>a.rt===rt)])};
    arc.onmouseleave=()=>show(null);
    if(canFocus)arc.onclick=()=>toggleGroup(rt);
   }
   show(null);
   const inclusive=$('inclusive');
   inclusive.replaceChildren();
-  if(split){
-   const measured=groups[line][1][1].filter(([k])=>k in d.p&&(focus==='all'||mainOf(k)===focus));
+  if(split||!d.mix){
+   const measured=split?groups[line][1][1].filter(([k])=>k in d.p&&(focus==='all'||mainOf(k)===focus)):
+    Object.keys(d.p).filter(k=>k!==g).map(k=>[k,groupName(k)]);
    if(measured.length){
     const details=document.createElement('details');
-    details.innerHTML='<summary>All measured branches ('+measured.length+')</summary><p>These are shares of the full sample. Each parent includes its descendants. Select a branch to see its map.</p>';
+    details.innerHTML='<summary>'+(split?'All measured branches':'Other reported frequencies')+' ('+measured.length+')</summary><p>These are shares of the full sample. Each parent includes its descendants. Select a group to see its map.</p>';
     for(const [k,n] of measured){
      const link=document.createElement('button');
      link.innerHTML='<span>'+h(branchPath(k))+'</span><b>'+h(pct(d.p[k]))+'</b>';
@@ -552,10 +570,10 @@ function showSources(one=false){
  '<p><b>Reference location for distances</b><br>'+d.lat.toFixed(2)+'° N, '+Math.abs(d.lon).toFixed(2)+'° '+(d.lon>=0?'E':'W')+' · '+(d.origin==='paper'?'Representative coordinate in the paper.':'Approximate position assigned to the named area.')+' This location does not identify a participant.</p>'+
  (d.note?'<p>'+h(d.note)+'</p>':'')+sourceBlock(d.source)+'<button class="all" id="showall">View all sources</button>':
  '<div class="countbox"><h3>'+fmt(new Set(ids.map(k=>sources[k].url)).size)+' sources · '+fmt(data.length)+' sample records</h3>'+fmt(tiles.length)+' distinct mapped areas · '+fmt(data.filter(q=>q.mix).length)+' composition profiles<br>'+['y','m'].map(t=>typ[t]+' · '+atlas.roots[t].length+' groups and '+Object.keys(atlas.parents[t]).length+' branches').join('<br>')+'</div>'+
- '<h3>Reading the map</h3><p>Choose All haplogroups for a blended map or the leading group. To see a single frequency, choose a main group and then a branch where available. Select a colored area to explore its sample. “Go to region” keeps the haplogroup and selects a nearby sample where available. Panning keeps your selection. Drag to move, scroll or pinch to zoom. “Zoom here” centers the selected tile. The sample menu also reaches tiny municipalities and measurements hidden by other tiles.</p>'+
+ '<h3>Reading the map</h3><p>Choose All haplogroups for a blended map or the leading group. To see a single frequency, choose a main group and then a branch where available. Click or tap a colored area in any view to open Sample composition. Closing the window keeps your map selection. “Go to region” keeps the haplogroup and selects a nearby sample where available. Panning keeps your selection. Drag to move, scroll or pinch to zoom. “Zoom here” centers the selected tile. The sample menu also reaches tiny municipalities and measurements hidden by other tiles.</p>'+
  '<h3>All haplogroups</h3><p>Blended colors are weighted averages of the root colors in sRGB. A group at 30% contributes 30% of each color channel. Different mixtures can look alike. Click a colored area to see the percentages, or select a color key to map that group. The label on a blended tile shows the leading reported group and its share.</p>'+
  '<p>Leading group uses the color of the largest reported root. Gray indicates a tie or a residual at least as large as the top group. An asterisk marks a subtotal of measured branches. It can underestimate the full group. A shortfall after rounding appears in the gray remainder. Gray land without a tile means no matching sample.</p>'+
- '<p>Each pie uses one published sample or comparison row. Only panels that report multiple families are eligible. A paper that measured only one lineage can still appear in its frequency map. Partial groups use only disjoint measured branches, never a sum of a parent and its descendants. Unassigned and omitted categories remain in the denominator. If rounding pushes the total slightly above 100%, the pie and blend use proportionally adjusted shares. A small shortfall stays in Other. Branch proportions are adjusted within their parent for rounding discrepancies.</p>'+
+ '<p>Each pie uses one published sample or comparison row. Only panels that report multiple families appear on the All haplogroups map. If a frequency map uses a sample without a full breakdown, the pie shows the selected share and the rest of that sample in gray. Other reported frequencies may overlap. Partial groups use only disjoint measured branches, never a sum of a parent and its descendants. Unassigned and omitted categories remain in the denominator. If rounding pushes the total slightly above 100%, the pie and blend use proportionally adjusted shares. A small shortfall stays in Other. Branch proportions are adjusted within their parent for rounding discrepancies.</p>'+
  '<p>On the paternal map, I1, I2, J1 and J2 have separate colors. “I unresolved” and “J unresolved” cover the share assigned only to I or J, after subtracting known branches and allowing for rounding. A combined total is available separately in the menu. These totals never enter the same pie as their branches. Maternal I and J follow a different family tree.</p><p>In Branches, the center shows the main groups and the outer ring shows their breakdown. The tints match the list. “Rest” means the parent share left after removing the displayed branches. Select a group in the center or the focus menu to see its slices at full size. Choose a name in the list to see its map when that measurement is available. The branch menu follows the available levels in this atlas and skips unmeasured intermediate nodes. Some markers in older papers represent the classification of that time.</p>'+
  '<h3>Single-group frequencies</h3><p>Color shows the share of the selected haplogroup in a study sample. The scale always runs from 0% to 100%. The lightest yellow means zero reported assignments. In a partially resolved sample the true branch count may be higher. A blank area is never treated as zero. Gray land has no displayed data for this selection. No frequencies are interpolated.</p>'+
  '<h3>Geographic level</h3><p>Level filters the sampling area described in the paper. Each count is a number of matching sample records, including overlapping studies. Changing zoom keeps the same level. All levels shows the most detailed available tiles first. All subnational excludes country and cross-border samples.</p>'+
@@ -586,7 +604,11 @@ $('updates').onclick=()=>showUpdates();
 $('subscribe').onclick=showSubscription;
 $('paper').onclick=()=>showSources(true);
 $('export').onclick=csvExport;
-$('sample').onchange=e=>inspect(active.find(d=>d.ref===e.target.value),true);
+$('sample').onchange=e=>{
+ const d=active.find(d=>d.ref===e.target.value);
+ // Keep the frequency map's sample menu available for navigating between sites.
+ if(overview())inspect(d,true);else choose(d,true);
+};
 function switchTo(t){if(t!==line)changeLine(t)}
 $('y').onclick=()=>switchTo('y');$('m').onclick=()=>switchTo('m');
 $('group').onchange=e=>setGroup(e.target.value==='all'?historyMode[line]:e.target.value);
@@ -935,6 +957,9 @@ const zoom=d3.zoom().scaleExtent([1,maxZoom]).clickDistance(5)
   repaint();
  })
  .on('end',()=>{moving=false;repaint()});
+// D3 can recognize a double tap after pointerup has already opened the chart.
+const zoomFilter=zoom.filter();
+zoom.filter(event=>!$('modal').open&&zoomFilter(event));
 view.call(zoom);
 function motion(){view.interrupt();pendingWheel=null;canvas.__zoom=z;return reduced()?view:view.transition().duration(470).ease(d3.easeCubicInOut)}
 function home(){motion().call(zoom.transform,d3.zoomIdentity)}
@@ -1071,6 +1096,11 @@ canvas.addEventListener('pointerup',e=>{
  down=null;const a=hit(e.offsetX,e.offsetY,e.pointerType!=='mouse');
  if(a&&!pendingWheel)inspect(a.d,false,unproject(e.offsetX,e.offsetY))
 });
+// The dialog opens on pointerup. Cancel the synthetic click before D3
+// handles touchend so it cannot activate a chart control under the finger.
+canvas.addEventListener('touchend',e=>{
+ if($('modal').open&&e.cancelable)e.preventDefault();
+},{capture:true,passive:false});
 canvas.addEventListener('keydown',e=>{
  const shifts={ArrowUp:[0,70],ArrowDown:[0,-70],ArrowLeft:[70,0],ArrowRight:[-70,0]};
  if(e.key in shifts){let [x,y]=shifts[e.key];motion().call(zoom.translateBy,x/z.k,y/z.k)}
