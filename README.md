@@ -22,7 +22,9 @@ The local and Vercel builds run the same checks for invalid frequencies, missing
 
 ## Email updates
 
-The Subscribe button opens Feedrabbit with the [public Atom feed](https://haplogroups.vercel.app/updates.xml) prefilled. Feedrabbit handles delivery and unsubscribing. The atlas never receives email addresses or stores a mailing list. Existing subscriptions use the same URL. Delivery time depends on [Feedrabbit’s polling interval](https://feedrabbit.com/pricing) and each reader’s settings.
+The Subscribe button opens Feedrabbit with the [public Atom feed](https://haplogroups.vercel.app/updates.xml) prefilled. Feedrabbit handles delivery and unsubscribing. The atlas stores no subscriber addresses. Existing subscriptions use the same URL. Delivery time depends on [Feedrabbit’s polling interval](https://feedrabbit.com/pricing) and each reader’s settings.
+
+The public Atom feed and each daily digest include the atlas author’s email address. Each digest also includes a direct email link because Feedrabbit controls the message headers, including `Reply-To`. Set the contact address in `feed.mjs`.
 
 The site shows changes immediately. At midnight UTC the feed makes one digest available for the day just ended, skipping empty days. It includes every title, time, note and entry link. The digest link highlights the corresponding entries in the log. Posts already published individually keep their IDs and content, including the two earlier releases on the transition day.
 

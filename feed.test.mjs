@@ -54,6 +54,20 @@ test('the next day gets its own ID, empty days and edits create no extra posts',
   assert.deepEqual(entries(updateFeed(corrected, '2027-01-03T00:00:00Z')), entries(tuesday))
 })
 
+test('the feed and each daily digest identify the reply address with one link per day', () => {
+  const address = 'eduard.zsurka@gmail.com'
+  const [header, ...posts] = updateFeed([next, last, first, old], '2026-12-29T00:00:00Z').split('<entry>')
+  const author = `<author><name>Haplogroup atlas</name><email>${address}</email></author>`
+  assert.ok(header.includes(author))
+  assert.equal(posts.length, 3)
+  for (const post of posts.slice(0, 2)) {
+    assert.ok(post.includes(author))
+    assert.equal(post.match(/mailto:/g)?.length, 1)
+    assert.ok(post.includes(`&lt;a href="mailto:${address}"&gt;${address}&lt;/a&gt;`))
+  }
+  assert.ok(!posts[2].includes(address))
+})
+
 test('digest text stays literal through XML and HTML decoding', () => {
   const xml = updateFeed([{ ...first, title: 'A & B', note: '<img> n < 50' }], midnight)
   assert.ok(xml.includes('<content type="html">&lt;p&gt;'))
